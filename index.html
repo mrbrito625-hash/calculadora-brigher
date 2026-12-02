@@ -218,6 +218,10 @@
       .ref-code{font-size:clamp(1.9rem,7vw,2.6rem);font-weight:900;letter-spacing:.05em;line-height:1.15;color:var(--navy)}
       @media (prefers-color-scheme: dark){.ref-code{color:var(--sun)}}
       .ref-result .how{font-size:.9rem;color:var(--ink-2);margin:6px 0 0}
+      .ref-link-box{margin-top:16px;border:1.5px dashed var(--sun-strong);border-radius:10px;background:var(--bg);padding:14px 16px}
+      .ref-link-box .lbl{font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+      .ref-link{font-weight:800;font-size:1.02rem;word-break:break-all;color:var(--navy);margin-top:2px}
+      @media (prefers-color-scheme: dark){.ref-link{color:var(--sun)}}
       .ref-actions{display:grid;gap:10px;margin-top:16px;text-align:center}
       .btn-share{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:var(--navy);color:#fff;text-decoration:none;font-weight:900;font-size:1rem;padding:15px;border-radius:12px}
       @media (prefers-color-scheme: dark){.btn-share{background:var(--sun);color:#231a00}}
@@ -538,7 +542,7 @@
           <div>
             <ol class="ref-rules">
               <li><span class="n">1</span><span><b>Receba seu código pessoal</b> no formulário ao lado (ex.: CARLOS4821). Ele é só seu e identifica todas as suas indicações.</span></li>
-              <li><span class="n">2</span><span><b>Compartilhe seu código</b> com quem paga conta de luz alta. A pessoa informa o código no campo “Cupom de indicação” da simulação aqui do site, ou avisa no WhatsApp da Brigher <b>antes do orçamento</b>.</span></li>
+              <li><span class="n">2</span><span><b>Compartilhe seu link pessoal</b> com quem paga conta de luz alta — quem abrir o link já cai na simulação com o seu cupom preenchido automaticamente. Se a pessoa preferir, ela também pode digitar seu código no campo “Cupom de indicação” ou avisar no WhatsApp da Brigher <b>antes do orçamento</b>.</span></li>
               <li><span class="n">3</span><span><b>A indicação fica registrada</b> junto do cliente que você indicou. Se ele fechar contrato e pagar a entrada, o prêmio é seu.</span></li>
               <li><span class="n">4</span><span><b>Você recebe 2% do valor do projeto fechado no Pix</b> na chave cadastrada (mínimo de R$ 150, sem teto). Vale 1 cupom por contrato, e a indicação vale por 90 dias a partir do registro.</span></li>
             </ol>
@@ -547,7 +551,7 @@
 
           <form class="card" id="refForm" novalidate>
             <h3 class="ref-form-title">Receba seu código de indicador</h3>
-            <p class="ref-form-sub">Preencha seus dados e gere seu código na hora. Depois cadastre o código na Brigher pelo WhatsApp para ele ficar registrado no seu nome.</p>
+            <p class="ref-form-sub">Preencha seus dados e gere na hora seu código e seu link pessoal de indicação. Depois cadastre o código na Brigher pelo WhatsApp para ele ficar registrado no seu nome.</p>
             <div class="field">
               <label for="refNome">Seu nome completo</label>
               <input type="text" id="refNome" placeholder="Ex.: Carlos Souza" autocomplete="name" />
@@ -567,13 +571,19 @@
             <div class="ref-result" id="refResult" aria-live="polite">
               <div class="lbl">Seu código de indicador</div>
               <div class="ref-code" id="refCode">—</div>
-              <p class="how">Guarde esse código e repasse para quem você indicar. A pessoa digita o código na simulação — é assim que a Brigher sabe que a indicação é sua.</p>
+              <p class="how">Guarde esse código — ele identifica todas as suas indicações.</p>
+              <div class="ref-link-box">
+                <div class="lbl">Seu link pessoal de indicação</div>
+                <div class="ref-link" id="refLink">—</div>
+                <p class="how">Compartilhe esse link com quem você indicar: quem abrir já cai na simulação com o seu cupom preenchido automaticamente — nem precisa digitar o código. É assim que a Brigher sabe que a indicação é sua.</p>
+              </div>
               <div class="ref-actions">
                 <a class="btn-wa" id="btnRefCadastro" href="#" target="_blank" rel="noopener">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>
                   CADASTRAR MEU CÓDIGO NA BRIGHER
                 </a>
                 <a class="btn-share" id="btnRefShare" href="#" target="_blank" rel="noopener">COMPARTILHAR COM AMIGOS NO WHATSAPP</a>
+                <button type="button" class="btn-download" id="btnRefLinkCopy" style="justify-content:center">Copiar meu link</button>
                 <button type="button" class="btn-download" id="btnRefCopy" style="justify-content:center">Copiar meu código</button>
               </div>
               <p class="privacy-note">O cadastro é enviado pelo seu próprio WhatsApp — esta página não grava seus dados.</p>
@@ -937,6 +947,7 @@
         var refResult = document.getElementById("refResult");
         var refCode = document.getElementById("refCode");
         var codigoAtual = "";
+        var linkAtual = "";
 
         refFone.addEventListener("input", function () {
           var d = refFone.value.replace(/\D/g, "").slice(0, 11);
@@ -977,6 +988,8 @@
           codigoAtual = gerarCodigo(nome, foneDigitos);
           if (!codigoAtual) { refError.classList.add("show"); return; }
           refCode.textContent = codigoAtual;
+          linkAtual = "https://brigher.com.br/?ref=" + codigoAtual;
+          document.getElementById("refLink").textContent = linkAtual;
 
           var cadastro = [
             "🤝 CADASTRO DE INDICADOR — BRIGHER",
@@ -986,6 +999,7 @@
             "• Nome: " + nome,
             "• Meu WhatsApp: " + refFone.value,
             "• Meu código de indicador: " + codigoAtual,
+            "• Meu link de indicação: " + linkAtual,
             "• Minha chave Pix: " + (pix || "informo depois"),
             "",
             "Podem registrar meu código no meu nome, por favor?"
@@ -995,7 +1009,9 @@
           var convite = [
             "Oi! ☀️ Estou te indicando a Brigher Energia Solar.",
             "",
-            "Faz a simulação grátis no site brigher.com.br e, no campo “Cupom de indicação”, digita o meu código: " + codigoAtual,
+            "Faz a simulação grátis pelo meu link: " + linkAtual,
+            "",
+            "Meu código de indicador (" + codigoAtual + ") já entra preenchido automaticamente na simulação — é só informar o valor da sua conta de luz.",
             "",
             "A simulação mostra na hora quanto a sua conta de luz pode cair e o valor do investimento, com parcelamento em até 18x no cartão. Sem compromisso!"
           ];
@@ -1005,25 +1021,33 @@
           refResult.scrollIntoView({ behavior: "smooth", block: "center" });
         });
 
-        document.getElementById("btnRefCopy").addEventListener("click", function () {
-          if (!codigoAtual) return;
-          var btn = this;
+        function copiarTexto(texto, btn) {
           function feito() {
             var original = btn.textContent;
-            btn.textContent = "✓ Código copiado!";
+            btn.textContent = "✓ Copiado!";
             setTimeout(function () { btn.textContent = original; }, 2000);
           }
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(codigoAtual).then(feito, function () { feito(); });
+            navigator.clipboard.writeText(texto).then(feito, function () { feito(); });
           } else {
             var ta = document.createElement("textarea");
-            ta.value = codigoAtual;
+            ta.value = texto;
             document.body.appendChild(ta);
             ta.select();
-            try { document.execCommand("copy"); } catch (e) { /* código visível na tela para copiar à mão */ }
+            try { document.execCommand("copy"); } catch (e) { /* texto visível na tela para copiar à mão */ }
             document.body.removeChild(ta);
             feito();
           }
+        }
+
+        document.getElementById("btnRefCopy").addEventListener("click", function () {
+          if (!codigoAtual) return;
+          copiarTexto(codigoAtual, this);
+        });
+
+        document.getElementById("btnRefLinkCopy").addEventListener("click", function () {
+          if (!linkAtual) return;
+          copiarTexto(linkAtual, this);
         });
       })();
     </script>
