@@ -247,6 +247,16 @@
       .sign-step b{display:block;color:var(--ink);font-size:.9rem;margin-bottom:2px}
       .sign-badge{display:inline-block;background:var(--navy);color:var(--sun);font-size:.72rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;vertical-align:middle}
       @media (prefers-color-scheme: dark){.sign-badge{background:var(--sun);color:#231a00}}
+
+      /* ---------- SYSTEM TABS (CONECTADO À REDE × HÍBRIDO) ---------- */
+      .sys-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      .sys-tab{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 10px;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;text-align:center;line-height:1.25;min-height:56px}
+      .sys-tab small{display:block;font-weight:600;font-size:.76rem;color:var(--ink-2);margin-top:2px}
+      .sys-tab.active{border-color:var(--sun-strong);background:var(--sun-soft)}
+      .sys-tab:focus-visible{outline:3px solid var(--sun-soft);outline-offset:2px}
+      .hybrid-note{display:none;border:1.5px solid var(--sun-strong);border-radius:10px;background:var(--sun-soft);padding:13px 16px;font-size:.9rem;color:var(--ink-2);margin-bottom:14px}
+      .hybrid-note.show{display:block}
+      .hybrid-note b{color:var(--ink)}
     </style>
   </head>
   <body>
@@ -286,6 +296,15 @@
         <div class="calc-grid">
           <form class="card" id="calcForm" novalidate>
             <div class="field">
+              <label>Tipo de sistema</label>
+              <div class="sys-tabs" role="tablist" aria-label="Tipo de sistema">
+                <button type="button" class="sys-tab active" id="tabRede" role="tab" aria-selected="true">☀️ Conectado à rede<small>Gera de dia e abate na conta</small></button>
+                <button type="button" class="sys-tab" id="tabHibrido" role="tab" aria-selected="false">🔋 Híbrido — com bateria<small>Energia guardada p/ a noite e apagões</small></button>
+              </div>
+              <p class="hint" id="sysHint">O sistema conectado à rede é o mais econômico: o que você gera de dia abate direto na sua conta de luz.</p>
+            </div>
+
+            <div class="field">
               <label for="nome">Seu nome</label>
               <input type="text" id="nome" name="nome" placeholder="Ex.: Maria Silva" autocomplete="name" />
             </div>
@@ -323,6 +342,16 @@
                   <span>🏢 Comercial</span>
                 </label>
               </div>
+            </div>
+
+            <div class="field" id="autonomiaField" style="display:none">
+              <label for="autonomia">Autonomia da bateria — o que manter ligado quando faltar luz?</label>
+              <select id="autonomia">
+                <option value="essencial">Essencial — geladeira, luzes, internet e celular</option>
+                <option value="conforto" selected>Conforto — essencial + TV, ventiladores e mais tomadas (a noite toda)</option>
+                <option value="completo">Completo — a casa quase toda, pelo maior tempo possível</option>
+              </select>
+              <p class="hint">A bateria é dimensionada pelo seu consumo e pelo nível de autonomia escolhido. O tamanho exato é confirmado na visita técnica gratuita.</p>
             </div>
 
             <div class="field">
@@ -364,9 +393,12 @@
                 <div class="stat"><div class="k">Painéis de 620 W</div><div class="v" id="rPaineis">—</div></div>
                 <div class="stat"><div class="k">Geração estimada</div><div class="v"><span id="rGeracao">—</span> <small>kWh/mês</small></div></div>
                 <div class="stat"><div class="k">Retorno do investimento</div><div class="v"><span id="rPayback">—</span> <small>anos</small></div></div>
+                <div class="stat" id="statBateria" style="display:none"><div class="k">Bateria estimada</div><div class="v"><span id="rBateria">—</span> <small>kWh</small></div></div>
+                <div class="stat" id="statAutonomia" style="display:none"><div class="k">Autonomia estimada</div><div class="v"><span id="rAutonomia">—</span> <small>horas</small></div></div>
               </div>
+              <p class="hybrid-note" id="hybridNote">🔋 <b>Sistema híbrido:</b> além de economizar na conta, a bateria guarda energia para você usar à noite e <b>manter sua casa funcionando durante faltas de luz</b>. O investimento é maior por causa da bateria — o ganho principal é segurança e autonomia, não só economia.</p>
               <div class="invest">
-                <div class="k">Investimento estimado</div>
+                <div class="k" id="investLabel">Investimento estimado</div>
                 <div class="v" id="rInvest">—</div>
                 <div class="parc">ou em até <b>18x de <span id="rParcela">—</span></b> no cartão</div>
               </div>
@@ -453,6 +485,10 @@
           <p>O excedente é injetado na rede e vira crédito na sua fatura, que pode abater o consumo dos meses seguintes, conforme as regras da distribuidora.</p>
         </details>
         <details>
+          <summary>Qual a diferença do sistema híbrido, com bateria?</summary>
+          <p>No sistema conectado à rede, a energia que você gera abate na sua conta — mas se faltar luz na rua, sua casa também fica sem energia. No híbrido, um banco de baterias guarda parte da geração: você usa essa energia à noite e mantém geladeira, luzes, internet e outros itens essenciais ligados durante apagões. O investimento é maior por causa da bateria. Na calculadora, use a aba “Híbrido — com bateria” para ver a estimativa já com o tamanho de bateria indicado para o seu consumo.</p>
+        </details>
+        <details>
           <summary>Vocês atendem a minha cidade?</summary>
           <p>Atendemos Curitiba, toda a Região Metropolitana e o Litoral do Paraná. Faça a simulação e envie pelo WhatsApp que confirmamos a cobertura e agendamos a visita técnica gratuita.</p>
         </details>
@@ -476,7 +512,7 @@
               <h3>CONTRATO DE FORNECIMENTO E INSTALAÇÃO DE SISTEMA FOTOVOLTAICO</h3>
               <p><strong>CONTRATADA:</strong> BRIGHER — Energia Solar (“Energia que move o futuro”), atendimento em Curitiba, Região Metropolitana e Litoral do Paraná, WhatsApp comercial (41) 99154-5665. <strong>CONTRATANTE:</strong> a pessoa identificada no formulário de aceite abaixo.</p>
               <h4>Cláusula 1ª — Do objeto</h4>
-              <p>Fornecimento dos equipamentos, elaboração do projeto, instalação e homologação junto à distribuidora de energia (COPEL) de sistema de geração solar fotovoltaica no endereço de instalação informado pelo CONTRATANTE, conforme a proposta detalhada — potência (kWp), quantidade de painéis e demais itens — confirmada pela CONTRATADA após a visita técnica gratuita.</p>
+              <p>Fornecimento dos equipamentos, elaboração do projeto, instalação e homologação junto à distribuidora de energia (COPEL) de sistema de geração solar fotovoltaica no endereço de instalação informado pelo CONTRATANTE, conforme a proposta detalhada — potência (kWp), quantidade de painéis e demais itens — confirmada pela CONTRATADA após a visita técnica gratuita. Quando a proposta detalhada indicar <strong>sistema híbrido</strong>, o fornecimento inclui também o banco de baterias e o inversor híbrido nela descritos, para armazenamento de energia, uso noturno e funcionamento durante interrupções da rede da distribuidora, nos limites da autonomia dimensionada na proposta.</p>
               <h4>Cláusula 2ª — Do preço e do pagamento</h4>
               <p>O preço é o da proposta detalhada; a simulação feita nesta página é uma estimativa inicial. O pagamento pode ser à vista ou no cartão de crédito em até 18x, nas condições confirmadas na proposta detalhada. A execução começa após a confirmação do pagamento ou da entrada combinada.</p>
               <h4>Cláusula 3ª — Dos prazos</h4>
@@ -734,6 +770,8 @@
         var GERACAO_KWP_MES = 103;    // kWh gerados por kWp/mês — média PR (HSP ~4,3, perdas incluídas)
         var PAINEL_WP = 620;          // Wp por painel
         var AREA_PAINEL = 2.6;        // m² por painel (com espaçamento)
+        var BATERIA_R_KWH = 2300;     // R$/kWh de bateria de lítio instalada (estimativa)
+        var INV_HIBRIDO_R_KWP = 450;  // R$/kWp — diferença de custo do inversor híbrido (estimativa)
 
         var brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
         var brl2 = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -746,6 +784,26 @@
           var v = parseFloat(contaNum.value);
           if (!isNaN(v) && v >= 100 && v <= 2000) range.value = v;
         });
+
+        // Abas do tipo de sistema: conectado à rede × híbrido com bateria.
+        var sistemaHibrido = false;
+        var tabRede = document.getElementById("tabRede");
+        var tabHibrido = document.getElementById("tabHibrido");
+        var autonomiaField = document.getElementById("autonomiaField");
+        var sysHint = document.getElementById("sysHint");
+        function setSistema(hibrido) {
+          sistemaHibrido = hibrido;
+          tabRede.classList.toggle("active", !hibrido);
+          tabHibrido.classList.toggle("active", hibrido);
+          tabRede.setAttribute("aria-selected", String(!hibrido));
+          tabHibrido.setAttribute("aria-selected", String(hibrido));
+          autonomiaField.style.display = hibrido ? "" : "none";
+          sysHint.textContent = hibrido
+            ? "O híbrido guarda parte da energia numa bateria: você usa à noite e não fica no escuro quando falta luz na rua. Custa mais por causa da bateria."
+            : "O sistema conectado à rede é o mais econômico: o que você gera de dia abate direto na sua conta de luz.";
+        }
+        tabRede.addEventListener("click", function () { setSistema(false); });
+        tabHibrido.addEventListener("click", function () { setSistema(true); });
 
         function precoPorWp(kwp) {
           if (kwp < 3) return 4.30;
@@ -783,6 +841,23 @@
           var ecoAno = ecoMes * 12;
 
           var invest = kwp * 1000 * precoPorWp(kwp);
+
+          // Sistema híbrido: dimensiona a bateria pelo consumo diário e pelo
+          // nível de autonomia escolhido, e soma bateria + inversor híbrido.
+          var hibrido = sistemaHibrido;
+          var bateriaKwh = 0;
+          var autonomiaHoras = 0;
+          var autonomiaLabel = "";
+          if (hibrido) {
+            var nivel = document.getElementById("autonomia").value;
+            var consumoDia = consumo / 30;
+            var fator = nivel === "essencial" ? 0.35 : (nivel === "completo" ? 1.1 : 0.65);
+            var cargaMedia = nivel === "essencial" ? 0.5 : (nivel === "completo" ? 1.2 : 0.8);
+            autonomiaLabel = nivel === "essencial" ? "Essencial" : (nivel === "completo" ? "Completo" : "Conforto");
+            bateriaKwh = Math.max(5, Math.ceil((consumoDia * fator) / 5) * 5);
+            autonomiaHoras = Math.round((bateriaKwh / cargaMedia) * 2) / 2;
+            invest += bateriaKwh * BATERIA_R_KWH + kwp * INV_HIBRIDO_R_KWP;
+          }
           invest = Math.round(invest / 10) * 10;
           var parcela = invest / 18;
           var payback = ecoMes > 0 ? invest / ecoAno : 0;
@@ -798,6 +873,14 @@
           document.getElementById("rPayback").textContent = payback ? payback.toFixed(1).replace(".", ",") : "—";
           document.getElementById("rInvest").textContent = brl.format(invest);
           document.getElementById("rParcela").textContent = brl2.format(parcela);
+          document.getElementById("statBateria").style.display = hibrido ? "" : "none";
+          document.getElementById("statAutonomia").style.display = hibrido ? "" : "none";
+          if (hibrido) {
+            document.getElementById("rBateria").textContent = num.format(bateriaKwh);
+            document.getElementById("rAutonomia").textContent = String(autonomiaHoras).replace(".", ",");
+          }
+          document.getElementById("hybridNote").classList.toggle("show", hibrido);
+          document.getElementById("investLabel").textContent = hibrido ? "Investimento estimado — com bateria" : "Investimento estimado";
           document.getElementById("rArea").textContent = "Área de telhado necessária: cerca de " + area + " m² · Economia projetada em 25 anos: " + brl.format(ecoAno * 25) + " (projeção simples, sem reajuste de tarifa).";
 
           var cupom = document.getElementById("cupom").value.trim().toUpperCase().replace(/\s+/g, "");
@@ -808,6 +891,7 @@
             "• Nome: " + (nome || "Não informado"),
             "• Cidade: " + cidade,
             "• Imóvel: " + tipo,
+            "• Sistema: " + (hibrido ? "Híbrido — com bateria" : "Conectado à rede (on-grid)"),
             "• Conta atual: " + brl.format(conta) + "/mês",
             "• Sistema estimado: " + kwp.toFixed(2).replace(".", ",") + " kWp (" + paineis + " painéis de 620 W)",
             "• Geração estimada: " + num.format(geracao) + " kWh/mês",
@@ -818,11 +902,13 @@
             "",
             "Quero receber a proposta detalhada, sem compromisso!"
           ];
+          if (hibrido) linhas.splice(linhas.length - 1, 0, "• Bateria estimada: " + bateriaKwh + " kWh (nível " + autonomiaLabel + " — autonomia de ~" + String(autonomiaHoras).replace(".", ",") + " h nas cargas ligadas à bateria)");
           if (cupom) linhas.splice(linhas.length - 1, 0, "• Cupom de indicação: " + cupom);
           document.getElementById("btnWa").href = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(linhas.join("\n"));
 
           window.__brigherSim = {
             nome: nome, cidade: cidade, tipo: tipo, conta: conta, cupom: cupom,
+            hibrido: hibrido, bateriaKwh: bateriaKwh, autonomiaHoras: autonomiaHoras, autonomiaLabel: autonomiaLabel,
             kwpTxt: kwp.toFixed(2).replace(".", ","), paineis: paineis,
             geracao: geracao, contaNova: contaNova, ecoMes: ecoMes, ecoAno: ecoAno,
             invest: invest, parcela: parcela
@@ -863,8 +949,9 @@
         window.__updateContractSummary = function () {
           var s = window.__brigherSim;
           if (!s) return;
+          var hibridoTxt = s.hibrido ? " · <strong>híbrido, com bateria de " + s.bateriaKwh + " kWh</strong> (autonomia estimada de ~" + String(s.autonomiaHoras).replace(".", ",") + " h)" : "";
           simSummary.innerHTML = "<strong>Sua simulação:</strong> sistema de " + s.kwpTxt + " kWp (" + s.paineis +
-            " painéis de 620 W) · geração de " + num.format(s.geracao) + " kWh/mês · investimento estimado de " +
+            " painéis de 620 W)" + hibridoTxt + " · geração de " + num.format(s.geracao) + " kWh/mês · investimento estimado de " +
             brl.format(s.invest) + " (ou 18x de " + brl2.format(s.parcela) + " no cartão) · economia estimada de " +
             brl.format(s.ecoMes) + "/mês. Esses valores entram no seu aceite.";
           var nomeCalc = document.getElementById("nome").value.trim();
@@ -924,6 +1011,7 @@
             linhas.push("• Cidade: " + s.cidade + " · Imóvel: " + s.tipo);
             linhas.push("• Conta atual: " + brl.format(s.conta) + "/mês");
             linhas.push("• Sistema estimado: " + s.kwpTxt + " kWp (" + s.paineis + " painéis de 620 W)");
+            linhas.push("• Tipo de sistema: " + (s.hibrido ? "Híbrido — com bateria de " + s.bateriaKwh + " kWh (autonomia estimada de ~" + String(s.autonomiaHoras).replace(".", ",") + " h)" : "Conectado à rede (on-grid)"));
             linhas.push("• Investimento estimado: " + brl.format(s.invest) + " · 18x de " + brl2.format(s.parcela));
             linhas.push("• Economia estimada: " + brl.format(s.ecoMes) + "/mês");
           }
@@ -960,7 +1048,7 @@
             "Data e hora do aceite: " + a.dataHora
           ];
           if (a.sim) {
-            partes.push("Simulação vinculada: sistema de " + a.sim.kwpTxt + " kWp (" + a.sim.paineis + " painéis de 620 W), investimento estimado de " + brl.format(a.sim.invest) + ", economia estimada de " + brl.format(a.sim.ecoMes) + "/mês.");
+            partes.push("Simulação vinculada: sistema de " + a.sim.kwpTxt + " kWp (" + a.sim.paineis + " painéis de 620 W)" + (a.sim.hibrido ? ", híbrido com bateria de " + a.sim.bateriaKwh + " kWh" : ", conectado à rede (on-grid)") + ", investimento estimado de " + brl.format(a.sim.invest) + ", economia estimada de " + brl.format(a.sim.ecoMes) + "/mês.");
           }
           partes.push("", "ASSINATURA DIGITAL (OBRIGATÓRIA): esta cópia é apenas o registro do aceite eletrônico feito na página. A contratação só produz efeitos após a assinatura digital do contrato do projeto pelo CONTRATANTE e pela BRIGHER, por plataforma de assinatura eletrônica (Lei nº 14.063/2020), com registro de identificação, data, hora e integridade do documento. Guarde também a via assinada digitalmente, que é o contrato válido.");
           var blob = new Blob([partes.join("\n")], { type: "text/plain;charset=utf-8" });
