@@ -161,6 +161,11 @@
       .float-wa:hover{background:var(--wa-dark)}
 
       /* ---------- CONTRACT ---------- */
+      /* O contrato NÃO aparece no início da página: a seção nasce oculta e só é
+         revelada na etapa final, quando o cliente já simulou e toca no aceite
+         dentro do resultado da proposta. */
+      #contrato{display:none}
+      #contrato.show{display:block}
       .contract-link{display:block;text-align:center;margin-top:12px;font-weight:800;color:var(--navy);text-decoration:none;padding:10px;border:1.5px dashed var(--sun-strong);border-radius:10px;background:var(--sun-soft)}
       @media (prefers-color-scheme: dark){.contract-link{color:var(--sun)}}
       .contract-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;max-width:860px}
@@ -228,6 +233,20 @@
       .btn-share:hover{filter:brightness(1.12)}
       .hero-ref{display:inline-block;margin-top:16px;color:var(--sun);font-weight:800;text-decoration:none;font-size:.98rem}
       .hero-ref:hover{text-decoration:underline}
+
+      /* ---------- DIGITAL SIGNATURE ---------- */
+      .sign-box{border:2px solid var(--navy);border-radius:12px;padding:18px 20px;margin:0 0 20px;background:var(--bg)}
+      @media (prefers-color-scheme: dark){.sign-box{border-color:var(--sun-strong)}}
+      .sign-box h3{margin:0 0 6px;font-size:1.02rem;font-weight:900;display:flex;align-items:center;gap:10px}
+      .sign-box p{margin:0 0 10px;color:var(--ink-2);font-size:.94rem}
+      .sign-box p:last-child{margin-bottom:0}
+      .sign-box b{color:var(--ink)}
+      .sign-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+      @media (max-width:640px){.sign-steps{grid-template-columns:1fr}}
+      .sign-step{border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:.88rem;color:var(--ink-2);background:var(--bg-soft)}
+      .sign-step b{display:block;color:var(--ink);font-size:.9rem;margin-bottom:2px}
+      .sign-badge{display:inline-block;background:var(--navy);color:var(--sun);font-size:.72rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;vertical-align:middle}
+      @media (prefers-color-scheme: dark){.sign-badge{background:var(--sun);color:#231a00}}
     </style>
   </head>
   <body>
@@ -355,7 +374,7 @@
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>
                 RECEBER PROPOSTA NO WHATSAPP
               </a>
-              <a class="contract-link" href="#contrato">📄 Já decidiu? Leia e aceite o contrato para contratar ↓</a>
+              <a class="contract-link" href="#contrato" id="contractOpen">📄 Etapa final da proposta: com o seu aceite, a Brigher emite o contrato do projeto para assinatura digital ↓</a>
               <p class="fineprint" id="rArea"></p>
               <p class="fineprint">Valores estimados a partir da tarifa média e da irradiação solar média do Paraná. A proposta final é confirmada após a análise da sua fatura e a visita técnica gratuita — sem compromisso.</p>
             </div>
@@ -443,8 +462,8 @@
     <!-- CONTRACT -->
     <section id="contrato">
       <div class="wrap">
-        <h2>Contrato — aceite online e contrate</h2>
-        <p class="section-sub">Gostou da simulação? Leia os termos abaixo, preencha seus dados e aceite. O aceite chega na hora para a nossa equipe pelo WhatsApp, com a sua simulação anexa — e você ainda baixa uma cópia para guardar.</p>
+        <h2>Etapa final — contrato do projeto: aceite e assinatura digital</h2>
+        <p class="section-sub">Você chegou ao fim da proposta — é só aqui, com o seu aceite, que o contrato do projeto é emitido. Leia os termos abaixo, preencha seus dados e aceite. Esse aceite é só a primeira etapa: <strong>para a contratação valer, o contrato do projeto precisa ser assinado digitalmente por você e pela Brigher</strong> — é a garantia jurídica das duas partes. Você recebe o link de assinatura pelo WhatsApp e assina pelo celular, em poucos minutos, sem imprimir nada.</p>
 
         <div class="contract-card">
           <div class="contract-head">
@@ -468,10 +487,22 @@
               <p>Garantir acesso ao imóvel na data agendada, informar as condições do telhado e da estrutura, e fornecer os documentos e a fatura de energia necessários ao processo de homologação.</p>
               <h4>Cláusula 6ª — Da economia estimada</h4>
               <p>Os valores de geração e de economia são estimativas baseadas em médias de irradiação solar e de tarifa. Os resultados reais variam com o consumo, o clima e as condições do local, não havendo garantia de um valor fixo de economia.</p>
-              <h4>Cláusula 7ª — Do aceite eletrônico</h4>
-              <p>Ao preencher os dados, marcar “Li e aceito” e enviar o aceite pelo WhatsApp, o CONTRATANTE manifesta concordância com estes termos e com a proposta. A CONTRATADA confirmará os dados e formalizará a contratação. Se a visita técnica identificar divergências, quantidades e valores poderão ser ajustados — qualquer ajuste será comunicado e só valerá com nova concordância do CONTRATANTE.</p>
+              <h4>Cláusula 7ª — Da assinatura digital (obrigatória)</h4>
+              <p>Este contrato <strong>só produz efeitos após a assinatura digital das duas partes</strong> — CONTRATANTE e CONTRATADA. A assinatura será feita de forma eletrônica, por plataforma de assinatura indicada pela CONTRATADA, com validade jurídica nos termos da Lei nº 14.063/2020 e da Medida Provisória nº 2.200-2/2001, mediante link enviado ao CONTRATANTE pelo WhatsApp e/ou e-mail informado no aceite.</p>
+              <p>O aceite nesta página e o envio pelo WhatsApp manifestam a concordância prévia do CONTRATANTE com estes termos e com a proposta, mas <strong>não substituem a assinatura digital</strong>: sem ela, não há contratação formalizada, não começa a execução e nenhum valor é devido a título de contrato. A plataforma registra a identificação dos signatários, CPF, data e hora da assinatura e a integridade do documento assinado — essa trilha de auditoria é a prova da assinatura e deve ser guardada pelas duas partes junto da via assinada do contrato.</p>
+              <p>Se a visita técnica identificar divergências, quantidades e valores poderão ser ajustados — qualquer ajuste será comunicado, constará do documento final e só valerá com a assinatura digital do CONTRATANTE nesse documento.</p>
               <h4>Cláusula 8ª — Do foro</h4>
               <p>Fica eleito o foro do domicílio do CONTRATANTE para dirimir eventuais dúvidas deste contrato.</p>
+            </div>
+
+            <div class="sign-box">
+              <h3>🔒 Assinatura digital obrigatória <span class="sign-badge">Para sua segurança e a da Brigher</span></h3>
+              <p>O aceite aqui embaixo <b>não é a assinatura do contrato</b> — ele só registra que você leu, concordou com os termos e quer contratar. A contratação é formalizada na etapa seguinte, com a <b>assinatura digital do contrato do projeto por você e pela Brigher</b>, com registro de quem assinou, quando assinou e da integridade do documento.</p>
+              <div class="sign-steps">
+                <div class="sign-step"><b>1 · Aceite aqui</b>Preencha seus dados e envie o aceite pelo WhatsApp.</div>
+                <div class="sign-step"><b>2 · Receba o link</b>A Brigher envia o contrato final para assinatura digital no seu WhatsApp/e-mail.</div>
+                <div class="sign-step"><b>3 · Assine pelo celular</b>Assine digitalmente e guarde a via assinada que a plataforma entrega — ela é o seu contrato válido.</div>
+              </div>
             </div>
 
             <form id="acceptForm" novalidate>
@@ -499,15 +530,15 @@
               </div>
               <label class="check-row">
                 <input type="checkbox" id="ctAceite" />
-                <span>Li e aceito os termos do contrato acima e quero contratar a instalação do sistema de energia solar.</span>
+                <span>Li e aceito os termos do contrato acima, quero contratar a instalação do sistema de energia solar e <strong>concordo em assinar o contrato do projeto digitalmente</strong> pelo link que a Brigher me enviar — sei que a contratação só vale após essa assinatura digital das duas partes.</span>
               </label>
               <p class="form-error" id="acceptError">Confira os campos destacados: nome completo, CPF válido, endereço de instalação e a marcação do aceite.</p>
-              <button type="submit" class="btn-accept">ACEITAR O CONTRATO</button>
-              <p class="privacy-note">Ao aceitar, você envia os dados pelo seu próprio WhatsApp para a Brigher — nada é gravado por esta página.</p>
+              <button type="submit" class="btn-accept">ACEITAR E AVANÇAR PARA A ASSINATURA DIGITAL</button>
+              <p class="privacy-note">Ao aceitar, você envia os dados pelo seu próprio WhatsApp para a Brigher — nada é gravado por esta página. Na sequência, a Brigher envia o link para a assinatura digital do contrato.</p>
             </form>
 
             <div class="accept-done" id="acceptDone" aria-live="polite">
-              <h3>✅ Aceite registrado!</h3>
+              <h3>✅ Aceite registrado — falta a assinatura digital</h3>
               <p id="acceptSummary"></p>
               <a class="btn-wa" id="btnWaAceite" href="#" target="_blank" rel="noopener">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>
@@ -524,7 +555,7 @@
     <section class="soft" id="indique">
       <div class="wrap">
         <h2>Indique e Ganhe — trabalhe como freelancer de indicações</h2>
-        <p class="section-sub">Você indica amigos, vizinhos e clientes para a Brigher e recebe por resultado: cada indicação sua que fechar contrato vira dinheiro no seu Pix. Sem vínculo empregatício, sem horário e sem precisar vender — quem vende é a nossa equipe.</p>
+        <p class="section-sub">Você indica amigos, vizinhos e clientes para a Brigher e recebe por resultado: cada indicação sua que fechar contrato vira dinheiro no seu Pix. Sem vínculo empregatício, sem horário e sem precisar vender — quem vende é a nossa equipe. <strong>Para participar e poder receber os prêmios, é obrigatório assinar digitalmente o Contrato de Parceria de Indicação</strong> — é ele que formaliza a parceria autônoma e resguarda você e a Brigher.</p>
 
         <div class="ref-prize">
           <div class="amount">2%</div>
@@ -542,16 +573,21 @@
           <div>
             <ol class="ref-rules">
               <li><span class="n">1</span><span><b>Receba seu código pessoal</b> no formulário ao lado (ex.: CARLOS4821). Ele é só seu e identifica todas as suas indicações.</span></li>
-              <li><span class="n">2</span><span><b>Compartilhe seu link pessoal</b> com quem paga conta de luz alta — quem abrir o link já cai na simulação com o seu cupom preenchido automaticamente. Se a pessoa preferir, ela também pode digitar seu código no campo “Cupom de indicação” ou avisar no WhatsApp da Brigher <b>antes do orçamento</b>.</span></li>
-              <li><span class="n">3</span><span><b>A indicação fica registrada</b> junto do cliente que você indicou. Se ele fechar contrato e pagar a entrada, o prêmio é seu.</span></li>
-              <li><span class="n">4</span><span><b>Você recebe 2% do valor do projeto fechado no Pix</b> na chave cadastrada (mínimo de R$ 150, sem teto). Vale 1 cupom por contrato, e a indicação vale por 90 dias a partir do registro.</span></li>
+              <li><span class="n">2</span><span><b>Assine digitalmente o Contrato de Parceria de Indicação.</b> Após o cadastro, a Brigher envia o contrato para você assinar digitalmente pelo celular — com validade jurídica (Lei nº 14.063/2020), registro de quem assinou, data e hora e integridade do documento. <b>Sem o contrato de parceria assinado digitalmente, o cadastro é só um pré-cadastro e nenhum prêmio pode ser pago.</b> É esse contrato que deixa claro que a parceria é autônoma, sem vínculo empregatício, e que o prêmio é só por resultado.</span></li>
+              <li><span class="n">3</span><span><b>Compartilhe seu link pessoal</b> com quem paga conta de luz alta — quem abrir o link já cai na simulação com o seu cupom preenchido automaticamente. Se a pessoa preferir, ela também pode digitar seu código no campo “Cupom de indicação” ou avisar no WhatsApp da Brigher <b>antes do orçamento</b>.</span></li>
+              <li><span class="n">4</span><span><b>A indicação fica registrada</b> junto do cliente que você indicou. Se ele fechar contrato — também com assinatura digital — e pagar a entrada, o prêmio é seu.</span></li>
+              <li><span class="n">5</span><span><b>Você recebe 2% do valor do projeto fechado no Pix</b> na chave cadastrada (mínimo de R$ 150, sem teto), pago pela empresa conforme o contrato de parceria assinado. Vale 1 cupom por contrato, e a indicação vale por 90 dias a partir do registro.</span></li>
             </ol>
-            <p class="fineprint" style="margin-top:14px">Pode indicar quantas pessoas quiser — não há limite de indicações nem de prêmios. Clientes da Brigher, parceiros e qualquer pessoa que queira uma renda extra indicando podem participar.</p>
+            <div class="sign-box" style="margin-top:14px">
+              <h3>🔒 Por que assinatura digital nos dois contratos?</h3>
+              <p>Para ninguém ficar desprotegido: o <b>Contrato de Parceria</b> assinado digitalmente pelo indicador e pela Brigher formaliza a parceria autônoma e as regras do prêmio; e o <b>contrato do projeto</b> assinado digitalmente pelo cliente e pela Brigher é o que vale como contratação da instalação. Cadastro, aceite na página ou conversa no WhatsApp, sozinhos, <b>não substituem</b> essas assinaturas.</p>
+            </div>
+            <p class="fineprint" style="margin-top:14px">Pode indicar quantas pessoas quiser — não há limite de indicações nem de prêmios. Clientes da Brigher, parceiros e qualquer pessoa que queira uma renda extra indicando podem participar, sempre com o contrato de parceria assinado digitalmente.</p>
           </div>
 
           <form class="card" id="refForm" novalidate>
             <h3 class="ref-form-title">Receba seu código de indicador</h3>
-            <p class="ref-form-sub">Preencha seus dados e gere na hora seu código e seu link pessoal de indicação. Depois cadastre o código na Brigher pelo WhatsApp para ele ficar registrado no seu nome.</p>
+            <p class="ref-form-sub">Preencha seus dados e gere na hora seu código e seu link pessoal de indicação. Depois cadastre o código na Brigher pelo WhatsApp — na sequência, você recebe o <strong>Contrato de Parceria de Indicação para assinar digitalmente</strong>. Só com ele assinado a parceria é ativada e os prêmios podem ser pagos.</p>
             <div class="field">
               <label for="refNome">Seu nome completo</label>
               <input type="text" id="refNome" placeholder="Ex.: Carlos Souza" autocomplete="name" />
@@ -571,7 +607,7 @@
             <div class="ref-result" id="refResult" aria-live="polite">
               <div class="lbl">Seu código de indicador</div>
               <div class="ref-code" id="refCode">—</div>
-              <p class="how">Guarde esse código — ele identifica todas as suas indicações.</p>
+              <p class="how">Guarde esse código — ele identifica todas as suas indicações. <b>Próximo passo obrigatório:</b> após cadastrar o código no WhatsApp abaixo, a Brigher envia o seu Contrato de Parceria para <b>assinatura digital</b>. A parceria só é ativada — e os prêmios só podem ser pagos — depois que você e a Brigher assinarem digitalmente.</p>
               <div class="ref-link-box">
                 <div class="lbl">Seu link pessoal de indicação</div>
                 <div class="ref-link" id="refLink">—</div>
@@ -811,6 +847,19 @@
         var simSummary = document.getElementById("simSummary");
         var ctNome = document.getElementById("ctNome");
 
+        // A seção do contrato nasce oculta: ela só é revelada na etapa final,
+        // quando o cliente já fez a simulação e toca no botão de aceite dentro
+        // do resultado da proposta. Sem simulação, não há como chegar ao contrato.
+        var contractSection = document.getElementById("contrato");
+        var contractOpen = document.getElementById("contractOpen");
+        if (contractOpen && contractSection) {
+          contractOpen.addEventListener("click", function (ev) {
+            ev.preventDefault();
+            contractSection.classList.add("show");
+            contractSection.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        }
+
         window.__updateContractSummary = function () {
           var s = window.__brigherSim;
           if (!s) return;
@@ -865,6 +914,7 @@
             "✅ ACEITE DE CONTRATO — BRIGHER",
             "",
             "Eu, " + nome + ", CPF " + ctCpf.value + ", li e ACEITO os termos do contrato de fornecimento e instalação de sistema fotovoltaico exibidos no site da Brigher, em " + dataHora + ".",
+            "Estou ciente de que este aceite NÃO é a assinatura do contrato: a contratação só vale após a ASSINATURA DIGITAL do contrato do projeto por mim e pela Brigher. Podem me enviar o link de assinatura digital, por favor.",
             "",
             "• Endereço de instalação: " + endereco,
             "• Forma de pagamento: " + pagamento
@@ -881,11 +931,11 @@
             var cupomAvulso = document.getElementById("cupom").value.trim().toUpperCase().replace(/\s+/g, "");
             if (cupomAvulso) linhas.push("• Cupom de indicação: " + cupomAvulso);
           }
-          linhas.push("", "Quero contratar! Aguardo a confirmação e os próximos passos.");
+          linhas.push("", "Quero contratar! Aguardo o link para assinar digitalmente o contrato, a confirmação e os próximos passos.");
 
           document.getElementById("btnWaAceite").href = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(linhas.join("\n"));
           document.getElementById("acceptSummary").textContent = "Aceite de " + nome + " (CPF " + ctCpf.value + ") registrado nesta página em " + dataHora +
-            ". Toque no botão verde para enviar o aceite à Brigher pelo WhatsApp e concluir a contratação — a equipe confirma os dados e agenda a visita técnica.";
+            ". Toque no botão verde para enviar o aceite à Brigher pelo WhatsApp. Atenção: este aceite ainda não é a assinatura — a contratação só é formalizada quando você e a Brigher assinarem digitalmente o contrato do projeto, pelo link que a equipe vai te enviar. Depois da assinatura, a equipe confirma os dados e agenda a visita técnica.";
           var done = document.getElementById("acceptDone");
           done.classList.add("show");
           done.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -912,7 +962,7 @@
           if (a.sim) {
             partes.push("Simulação vinculada: sistema de " + a.sim.kwpTxt + " kWp (" + a.sim.paineis + " painéis de 620 W), investimento estimado de " + brl.format(a.sim.invest) + ", economia estimada de " + brl.format(a.sim.ecoMes) + "/mês.");
           }
-          partes.push("", "Guarde esta cópia. A contratação é concluída com o envio do aceite pelo WhatsApp e a confirmação da equipe Brigher.");
+          partes.push("", "ASSINATURA DIGITAL (OBRIGATÓRIA): esta cópia é apenas o registro do aceite eletrônico feito na página. A contratação só produz efeitos após a assinatura digital do contrato do projeto pelo CONTRATANTE e pela BRIGHER, por plataforma de assinatura eletrônica (Lei nº 14.063/2020), com registro de identificação, data, hora e integridade do documento. Guarde também a via assinada digitalmente, que é o contrato válido.");
           var blob = new Blob([partes.join("\n")], { type: "text/plain;charset=utf-8" });
           var url = URL.createObjectURL(blob);
           var link = document.createElement("a");
@@ -995,6 +1045,7 @@
             "🤝 CADASTRO DE INDICADOR — BRIGHER",
             "",
             "Quero indicar como parceiro freelancer e receber 2% do valor do projeto (mínimo de R$ 150) no Pix por cada indicação minha que fechar contrato.",
+            "Estou ciente de que, para a parceria ser ativada e eu poder receber prêmios, preciso ASSINAR DIGITALMENTE o Contrato de Parceria de Indicação — e de que o contrato do projeto do cliente indicado também é assinado digitalmente. Podem me enviar o contrato de parceria para assinatura digital, por favor.",
             "",
             "• Nome: " + nome,
             "• Meu WhatsApp: " + refFone.value,
