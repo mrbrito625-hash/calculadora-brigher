@@ -196,6 +196,13 @@
       .ref-prize .amount{font-size:clamp(2.2rem,7vw,3rem);font-weight:900;color:var(--sun);line-height:1;white-space:nowrap}
       .ref-prize p{margin:0;font-size:.98rem;max-width:520px;color:#e6eef7}
       .ref-prize p b{color:#fff}
+      .ref-examples{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
+      @media (max-width:760px){.ref-examples{grid-template-columns:1fr 1fr}}
+      .ref-ex{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-align:center}
+      .ref-ex .proj{font-size:.78rem;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.05em}
+      .ref-ex .val{font-size:1.35rem;font-weight:900;margin-top:2px}
+      .ref-ex .val small{font-size:.8rem;font-weight:600;color:var(--ink-2)}
+      .ref-ex .lbl{font-size:.82rem;color:var(--ink-2);margin-top:2px}
       .ref-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
       @media (max-width:860px){.ref-grid{grid-template-columns:1fr}}
       .ref-rules{list-style:none;margin:0;padding:0;display:grid;gap:12px}
@@ -240,7 +247,7 @@
         </div>
         <a class="hero-cta" href="#simulador">☀️ Simular minha economia</a>
         <br />
-        <a class="hero-ref" href="#indique">💰 Quer ganhar R$ 250 indicando a Brigher? Receba seu código de indicador →</a>
+        <a class="hero-ref" href="#indique">💰 Quer ganhar 2% do projeto indicando a Brigher? Receba seu código de indicador →</a>
       </div>
     </header>
 
@@ -295,7 +302,7 @@
             <div class="field">
               <label for="cupom">Cupom de indicação <span style="font-weight:500;color:var(--ink-2)">(se alguém te indicou)</span></label>
               <input type="text" id="cupom" name="cupom" class="coupon-input" placeholder="Ex.: CARLOS4821" autocomplete="off" autocapitalize="characters" />
-              <p class="hint">Quem te indicou ganha R$ 250 no Pix se você fechar — o código vai junto na mensagem do WhatsApp.</p>
+              <p class="hint">Quem te indicou ganha 2% do valor do projeto (mínimo de R$ 150) no Pix se você fechar — o código vai junto na mensagem do WhatsApp.</p>
             </div>
 
             <div class="field">
@@ -513,8 +520,15 @@
         <p class="section-sub">Você indica amigos, vizinhos e clientes para a Brigher e recebe por resultado: cada indicação sua que fechar contrato vira dinheiro no seu Pix. Sem vínculo empregatício, sem horário e sem precisar vender — quem vende é a nossa equipe.</p>
 
         <div class="ref-prize">
-          <div class="amount">R$ 250</div>
-          <p><b>no Pix, por cada indicação que fechar contrato e pagar a entrada.</b><br />Indicação que não fecha não custa nada para ninguém — você só ganha quando a venda acontece.</p>
+          <div class="amount">2%</div>
+          <p><b>do valor do projeto fechado, no Pix, por cada indicação que fechar contrato e pagar a entrada — com mínimo garantido de R$ 150.</b><br />Sem teto: projeto maior, prêmio maior. Num sistema de R$ 18 mil, são R$ 360 no seu Pix. Indicação que não fecha não custa nada para ninguém — você só ganha quando a venda acontece.</p>
+        </div>
+
+        <div class="ref-examples" aria-label="Exemplos de prêmio por valor de projeto">
+          <div class="ref-ex"><div class="proj">Projeto de</div><div class="val">R$ 12 mil</div><div class="lbl">você ganha <b>R$ 240</b></div></div>
+          <div class="ref-ex"><div class="proj">Projeto de</div><div class="val">R$ 18 mil</div><div class="lbl">você ganha <b>R$ 360</b></div></div>
+          <div class="ref-ex"><div class="proj">Projeto de</div><div class="val">R$ 50 mil</div><div class="lbl">você ganha <b>R$ 1.000</b></div></div>
+          <div class="ref-ex"><div class="proj">Projeto de</div><div class="val">R$ 100 mil</div><div class="lbl">você ganha <b>R$ 2.000</b></div></div>
         </div>
 
         <div class="ref-grid">
@@ -523,7 +537,7 @@
               <li><span class="n">1</span><span><b>Receba seu código pessoal</b> no formulário ao lado (ex.: CARLOS4821). Ele é só seu e identifica todas as suas indicações.</span></li>
               <li><span class="n">2</span><span><b>Compartilhe seu código</b> com quem paga conta de luz alta. A pessoa informa o código no campo “Cupom de indicação” da simulação aqui do site, ou avisa no WhatsApp da Brigher <b>antes do orçamento</b>.</span></li>
               <li><span class="n">3</span><span><b>A indicação fica registrada</b> junto do cliente que você indicou. Se ele fechar contrato e pagar a entrada, o prêmio é seu.</span></li>
-              <li><span class="n">4</span><span><b>Você recebe R$ 250 no Pix</b> na chave cadastrada. Vale 1 cupom por contrato, e a indicação vale por 90 dias a partir do registro.</span></li>
+              <li><span class="n">4</span><span><b>Você recebe 2% do valor do projeto fechado no Pix</b> na chave cadastrada (mínimo de R$ 150, sem teto). Vale 1 cupom por contrato, e a indicação vale por 90 dias a partir do registro.</span></li>
             </ol>
             <p class="fineprint" style="margin-top:14px">Pode indicar quantas pessoas quiser — não há limite de indicações nem de prêmios. Clientes da Brigher, parceiros e qualquer pessoa que queira uma renda extra indicando podem participar.</p>
           </div>
@@ -541,7 +555,7 @@
               <p class="hint">O código é gerado a partir do seu nome e do seu número — digitando os mesmos dados, você recupera o mesmo código.</p>
             </div>
             <div class="field">
-              <label for="refPix">Sua chave Pix <span style="font-weight:500;color:var(--ink-2)">(para receber os R$ 250)</span></label>
+              <label for="refPix">Sua chave Pix <span style="font-weight:500;color:var(--ink-2)">(para receber os 2% do projeto)</span></label>
               <input type="text" id="refPix" placeholder="CPF, celular, e-mail ou chave aleatória" autocomplete="off" />
             </div>
             <p class="form-error" id="refError">Confira os campos destacados: nome completo e WhatsApp com DDD.</p>
@@ -879,7 +893,7 @@
           var cadastro = [
             "🤝 CADASTRO DE INDICADOR — BRIGHER",
             "",
-            "Quero indicar como parceiro freelancer e receber R$ 250 no Pix por cada indicação minha que fechar contrato.",
+            "Quero indicar como parceiro freelancer e receber 2% do valor do projeto (mínimo de R$ 150) no Pix por cada indicação minha que fechar contrato.",
             "",
             "• Nome: " + nome,
             "• Meu WhatsApp: " + refFone.value,
