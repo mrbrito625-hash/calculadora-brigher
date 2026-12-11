@@ -305,8 +305,14 @@
             </div>
 
             <div class="field">
-              <label for="nome">Seu nome</label>
-              <input type="text" id="nome" name="nome" placeholder="Ex.: Maria Silva" autocomplete="name" />
+              <label for="nome">Seu nome *</label>
+              <input type="text" id="nome" name="nome" placeholder="Ex.: Maria Silva" autocomplete="name" required />
+            </div>
+
+            <div class="field">
+              <label for="whats">Seu WhatsApp (com DDD) *</label>
+              <input type="tel" id="whats" name="whats" placeholder="Ex.: (41) 99999-9999" autocomplete="tel" inputmode="tel" required />
+              <p class="hint">É para onde a Brigher envia sua proposta detalhada. Sem spam.</p>
             </div>
 
             <div class="field">
@@ -357,6 +363,7 @@
             <div class="field">
               <label for="cupom">Cupom de indicação <span style="font-weight:500;color:var(--ink-2)">(se alguém te indicou)</span></label>
               <input type="text" id="cupom" name="cupom" class="coupon-input" placeholder="Ex.: CARLOS4821" autocomplete="off" autocapitalize="characters" />
+              <p class="hint">Só preencha se outra pessoa te indicou, com o código dela (nome + 4 números). Código com o seu próprio nome não vale como indicação.</p>
             </div>
 
             <div class="field">
@@ -369,7 +376,7 @@
             </div>
 
             <button type="submit" class="btn-sim">SIMULAR MINHA ECONOMIA</button>
-            <p class="privacy-note">Seus dados só são enviados quando você tocar no botão do WhatsApp, com a mensagem que você vê antes de mandar.</p>
+            <p class="privacy-note">Ao simular, seu nome, WhatsApp e os dados da simulação são registrados pela Brigher para preparar sua proposta. Você também pode enviar tudo pelo botão do WhatsApp, vendo a mensagem antes de mandar.</p>
           </form>
 
           <div>
@@ -812,6 +819,16 @@
           return 3.10;
         }
 
+        var whatsInput = document.getElementById("whats");
+        whatsInput.addEventListener("input", function () {
+          var d = whatsInput.value.replace(/\D/g, "").slice(0, 11);
+          var out = d;
+          if (d.length > 6) out = "(" + d.slice(0, 2) + ") " + d.slice(2, d.length - 4) + "-" + d.slice(-4);
+          else if (d.length > 2) out = "(" + d.slice(0, 2) + ") " + d.slice(2);
+          else if (d.length > 0) out = "(" + d;
+          whatsInput.value = out;
+        });
+
         document.getElementById("calcForm").addEventListener("submit", function (ev) {
           ev.preventDefault();
           var conta = parseFloat(contaNum.value);
@@ -824,6 +841,12 @@
           if (conta > 5000) conta = 5000;
 
           var nome = document.getElementById("nome").value.trim();
+          var whatsEl = document.getElementById("whats");
+          var whatsDigitos = whatsEl.value.replace(/\D/g, "");
+          if (nome.length < 3) { document.getElementById("nome").focus(); document.getElementById("nome").style.borderColor = "#c0392b"; return; }
+          document.getElementById("nome").style.borderColor = "";
+          if (whatsDigitos.length < 10 || whatsDigitos.length > 11) { whatsEl.focus(); whatsEl.style.borderColor = "#c0392b"; return; }
+          whatsEl.style.borderColor = "";
           var cidade = document.getElementById("cidade").value;
           var tipo = document.querySelector('input[name="tipo"]:checked').value;
           var taxaMinima = tipo === "Comercial" ? 120 : 75;
@@ -882,7 +905,11 @@
           document.getElementById("investLabel").textContent = hibrido ? "Investimento estimado — com bateria" : "Investimento estimado";
           document.getElementById("rArea").textContent = "Área de telhado necessária: cerca de " + area + " m² · Economia projetada em 25 anos: " + brl.format(ecoAno * 25) + " (projeção simples, sem reajuste de tarifa).";
 
-          var cupom = document.getElementById("cupom").value.trim().toUpperCase().replace(/\s+/g, "");
+          var cupomBruto = document.getElementById("cupom").value.trim().toUpperCase().replace(/\s+/g, "");
+          // Cupom válido = código de indicador (letras + 4 números, ex.: CARLOS4821),
+          // diferente do nome de quem simula. Autoindicação não é registrada.
+          var nomeNorm = nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z]/g, "");
+          var cupom = (/^[A-Z]{2,}\d{4}$/.test(cupomBruto) && cupomBruto.replace(/\d/g, "") !== nomeNorm && cupomBruto.replace(/\d/g, "") !== nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().split(/\s+/)[0].toUpperCase().replace(/[^A-Z]/g, "")) ? cupomBruto : "";
 
           var linhas = [
             "Olá! Fiz a simulação no site da Brigher ☀️",
@@ -904,6 +931,28 @@
           if (hibrido) linhas.splice(linhas.length - 1, 0, "• Bateria estimada: " + bateriaKwh + " kWh (nível " + autonomiaLabel + " — autonomia de ~" + String(autonomiaHoras).replace(".", ",") + " h nas cargas ligadas à bateria)");
           if (cupom) linhas.splice(linhas.length - 1, 0, "• Cupom de indicação: " + cupom);
           document.getElementById("btnWa").href = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(linhas.join("\n"));
+
+          // Registra o lead no CRM (planilha Leads — Calculadora Brigher) via
+          // receptor Apps Script. Uma vez por simulação idêntica.
+          try {
+            var assinatura = [nome, whatsDigitos, cidade, tipo, conta, cupom].join("|");
+            if (window.__brigherLeadEnviado !== assinatura) {
+              window.__brigherLeadEnviado = assinatura;
+              var anosPb = Math.floor(payback), mesesPb = Math.round((payback - anosPb) * 12);
+              fetch("https://script.google.com/macros/s/AKfycbxriIwb4I8GNGC35u5aAjTZwcAWagbW8IkDFN1QVTgiy24CKfplwsKHlA9g38Fah_jo/exec", {
+                method: "POST", mode: "no-cors", keepalive: true,
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({
+                  nome: nome, whats: whatsDigitos, cidade: cidade, tipo: tipo,
+                  concessionaria: "COPEL" + (cupom ? " · Indicação: " + cupom : ""),
+                  conta: conta, kwp: Number(kwp.toFixed(2)), paineis: paineis,
+                  geracao: geracao, investimento: invest, economia: Math.round(ecoMes * 100) / 100,
+                  payback: anosPb + " anos e " + mesesPb + " meses",
+                  cupom: cupom, origem: "site"
+                })
+              }).catch(function () { window.__brigherLeadEnviado = ""; });
+            }
+          } catch (e) { /* registro é complementar: botão do WhatsApp segue valendo */ }
 
           window.__brigherSim = {
             nome: nome, cidade: cidade, tipo: tipo, conta: conta, cupom: cupom,
@@ -1016,7 +1065,7 @@
           }
           if (!s) {
             var cupomAvulso = document.getElementById("cupom").value.trim().toUpperCase().replace(/\s+/g, "");
-            if (cupomAvulso) linhas.push("• Cupom de indicação: " + cupomAvulso);
+            if (/^[A-Z]{2,}\d{4}$/.test(cupomAvulso)) linhas.push("• Cupom de indicação: " + cupomAvulso);
           }
           linhas.push("", "Quero contratar! Aguardo o link para assinar digitalmente o contrato, a confirmação e os próximos passos.");
 
